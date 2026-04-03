@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  changsha-metro-uno:
+    build: .
+    container_name: changsha-metro-uno
+    ports:
+      - "8081:80"
+    restart: unless-stopped

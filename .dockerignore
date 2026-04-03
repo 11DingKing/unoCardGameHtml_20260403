@@ -1,0 +1,8 @@
+.git
+.gitignore
+.kiro
+.vscode
+*.md
+Dockerfile
+docker-compose.yml
+.dockerignore

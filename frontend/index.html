@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>长沙轨道 UNO - 地铁主题卡牌游戏</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 开始菜单 -->
+    <div id="start-menu" class="screen active">
+        <div class="menu-container">
+            <div class="logo">
+                <div class="logo-icon">🚇</div>
+                <h1>长沙轨道 UNO</h1>
+                <p class="subtitle">地铁主题卡牌游戏</p>
+            </div>
+            <div class="menu-card">
+                <h2>选择游戏人数</h2>
+                <div class="player-select">
+                    <button class="player-btn" data-players="2">
+                        <span class="player-count">2</span>
+                        <span class="player-label">人</span>
+                    </button>
+                    <button class="player-btn selected" data-players="3">
+                        <span class="player-count">3</span>
+                        <span class="player-label">人</span>
+                    </button>
+                    <button class="player-btn" data-players="4">
+                        <span class="player-count">4</span>
+                        <span class="player-label">人</span>
+                    </button>
+                </div>
+                <p class="hint">你将与 <span id="ai-count">2</span> 名电脑对手对战</p>
+                <button id="start-btn" class="primary-btn">
+                    <span>开始游戏</span>
+                    <span class="btn-icon">▶</span>
+                </button>
+                <div class="menu-buttons">
+                    <button id="settings-btn" class="secondary-btn">
+                        <span class="btn-icon">⚙️</span>
+                        <span>设置</span>
+                    </button>
+                    <button id="tutorial-btn" class="secondary-btn">
+                        <span class="btn-icon">📖</span>
+                        <span>教程</span>
+                    </button>
+                </div>
+            </div>
+            <div class="rules-hint">
+                <details>
+                    <summary>📖 快速上手</summary>
+                    <div class="rules-content">
+                        <p>🎯 <strong>目标：</strong>最先出完手牌获胜</p>
+                        <p>🚇 <strong>出牌：</strong>打出相同线路的牌即可接牌</p>
+                        <p>🃏 <strong>特殊牌：</strong>折返🔄 补票🎫 瞬移🚀 延长🌙</p>
+                        <p>📢 <strong>UNO：</strong>剩1张牌时喊"我要下车了"</p>
+                        <p class="rules-tip">💡 新手建议开启"简化模式"，在设置中可调整</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div id="game-screen" class="screen">
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="status-item time-display">
+                <span class="status-icon">🕐</span>
+                <span id="game-time">06:30</span>
+            </div>
+            <div class="status-item loop-status">
+                <span class="status-icon">🔀</span>
+                <span id="loop-status">大交路</span>
+            </div>
+            <div class="status-item current-turn">
+                <span class="status-icon">👤</span>
+                <span id="current-player">你的回合</span>
+            </div>
+            <div class="status-item direction-display">
+                <span class="status-icon" id="direction-icon">↻</span>
+                <span id="direction-text">顺时针</span>
+            </div>
+            <div class="game-controls">
+                <button id="hint-btn" class="control-btn" title="提示 (H)">💡</button>
+                <button id="pause-btn" class="control-btn" title="暂停 (ESC)">⏸️</button>
+                <button id="quit-btn" class="control-btn" title="退出">🚪</button>
+            </div>
+        </div>
+
+        <!-- 游戏桌面 -->
+        <div class="game-table">
+            <!-- 对手区域 -->
+            <div class="opponents-area">
+                <div id="opponent-1" class="opponent hidden">
+                    <div class="opponent-info">
+                        <span class="opponent-name">电脑 1</span>
+                        <span class="opponent-cards">7 张</span>
+                    </div>
+                    <div class="opponent-hand"></div>
+                </div>
+                <div id="opponent-2" class="opponent hidden">
+                    <div class="opponent-info">
+                        <span class="opponent-name">电脑 2</span>
+                        <span class="opponent-cards">7 张</span>
+                    </div>
+                    <div class="opponent-hand"></div>
+                </div>
+                <div id="opponent-3" class="opponent hidden">
+                    <div class="opponent-info">
+                        <span class="opponent-name">电脑 3</span>
+                        <span class="opponent-cards">7 张</span>
+                    </div>
+                    <div class="opponent-hand"></div>
+                </div>
+            </div>
+
+            <!-- 中央区域 -->
+            <div class="center-area">
+                <div class="deck-area">
+                    <div id="draw-pile" class="card-pile">
+                        <div class="pile-count" id="deck-count">76</div>
+                        <div class="card card-back">
+                            <div class="card-back-design">
+                                <span>🚇</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="discard-pile" class="card-pile">
+                        <div class="pile-label">弃牌堆</div>
+                        <div id="top-card" class="card"></div>
+                    </div>
+                </div>
+                <div id="current-line-display" class="current-line">
+                    当前线路: <span id="current-line">-</span>
+                </div>
+            </div>
+
+            <!-- 玩家手牌区 -->
+            <div class="player-area">
+                <div class="player-info">
+                    <span class="player-name">你的手牌</span>
+                    <span class="player-cards" id="player-card-count">7 张</span>
+                </div>
+                <div id="player-hand" class="player-hand"></div>
+                <div class="action-buttons">
+                    <button id="draw-btn" class="action-btn">
+                        <span class="btn-icon">📥</span>
+                        <span>摸牌</span>
+                    </button>
+                    <button id="uno-btn" class="action-btn uno-btn" disabled>
+                        <span class="btn-icon">🚪</span>
+                        <span>我要下车了!</span>
+                    </button>
+                    <button id="pass-btn" class="action-btn" disabled>
+                        <span class="btn-icon">⏭</span>
+                        <span>跳过</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 消息提示 -->
+        <div id="message-toast" class="message-toast hidden"></div>
+
+        <!-- 线路选择弹窗 -->
+        <div id="line-select-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>选择线路</h3>
+                <div class="line-options" id="line-options"></div>
+            </div>
+        </div>
+
+        <!-- 暂停遮罩 -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="pause-content">
+                <div class="pause-icon">⏸️</div>
+                <h2>游戏暂停</h2>
+                <p>按空格键或点击继续</p>
+                <button id="resume-btn" class="primary-btn">
+                    <span>继续游戏</span>
+                    <span class="btn-icon">▶</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 确认对话框 -->
+        <div id="confirm-dialog" class="modal hidden">
+            <div class="modal-content confirm-content">
+                <p id="confirm-message">确定要退出游戏吗？</p>
+                <div class="modal-actions">
+                    <button id="confirm-cancel-btn" class="secondary-btn">取消</button>
+                    <button id="confirm-ok-btn" class="primary-btn">确定</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教程遮罩 -->
+        <div id="tutorial-overlay" class="overlay hidden">
+            <div class="tutorial-highlight"></div>
+            <div class="tutorial-tooltip">
+                <div class="tutorial-header">
+                    <span class="tutorial-step-indicator"></span>
+                    <h4 id="tutorial-title">教程</h4>
+                </div>
+                <p id="tutorial-message">这是教程内容</p>
+                <div class="tutorial-actions">
+                    <button id="tutorial-skip-btn" class="secondary-btn">跳过</button>
+                    <button id="tutorial-next-btn" class="primary-btn">下一步</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content settings-content">
+            <h3>⚙️ 游戏设置</h3>
+            <div class="setting-item">
+                <label>AI难度</label>
+                <div class="setting-options" id="difficulty-options">
+                    <button class="setting-btn" data-value="easy">简单</button>
+                    <button class="setting-btn selected" data-value="normal">普通</button>
+                    <button class="setting-btn" data-value="hard">困难</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>游戏速度</label>
+                <div class="setting-options" id="speed-options">
+                    <button class="setting-btn" data-value="slow">慢速</button>
+                    <button class="setting-btn selected" data-value="normal">正常</button>
+                    <button class="setting-btn" data-value="fast">快速</button>
+                </div>
+            </div>
+            <div class="setting-item toggle-item">
+                <label>简化模式</label>
+                <div class="toggle-wrapper">
+                    <input type="checkbox" id="simplified-mode" class="toggle-input">
+                    <label for="simplified-mode" class="toggle-label"></label>
+                </div>
+                <span class="setting-hint">禁用时间和交路规则，适合新手</span>
+            </div>
+            <div class="setting-item toggle-item">
+                <label>音效</label>
+                <div class="toggle-wrapper">
+                    <input type="checkbox" id="sound-enabled" class="toggle-input" checked>
+                    <label for="sound-enabled" class="toggle-label"></label>
+                </div>
+                <span class="setting-hint">开启或关闭游戏音效</span>
+            </div>
+            <div class="modal-actions">
+                <button id="reset-settings-btn" class="secondary-btn">恢复默认</button>
+                <button id="close-settings-btn" class="primary-btn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首次教程询问弹窗 -->
+    <div id="tutorial-prompt-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>👋 欢迎来到长沙轨道UNO！</h3>
+            <p>这是你第一次游戏，需要查看教程吗？</p>
+            <p class="tutorial-prompt-hint">💡 新手建议先在设置中开启"简化模式"</p>
+            <div class="modal-actions">
+                <button id="skip-tutorial-btn" class="secondary-btn">稍后再说</button>
+                <button id="start-tutorial-btn" class="primary-btn">开始教程</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果界面 -->
+    <div id="result-screen" class="screen">
+        <div class="result-container">
+            <div id="result-icon" class="result-icon">🎉</div>
+            <h1 id="result-title">游戏结束</h1>
+            <p id="result-message">恭喜你获胜！</p>
+            <div id="result-stats" class="result-stats"></div>
+            <button id="restart-btn" class="primary-btn">
+                <span>再来一局</span>
+                <span class="btn-icon">🔄</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="js/data/stations.js"></script>
+    <script src="js/settings-manager.js"></script>
+    <script src="js/sound-manager.js"></script>
+    <script src="js/card-manager.js"></script>
+    <script src="js/time-system.js"></script>
+    <script src="js/rule-engine.js"></script>
+    <script src="js/ai-controller.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/tutorial-controller.js"></script>
+    <script src="js/game-engine.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
